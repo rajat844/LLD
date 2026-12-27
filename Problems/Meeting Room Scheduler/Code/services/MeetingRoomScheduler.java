@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import entities.Meeting;
-import entities.MeetingOccurence;
+import entities.MeetingOccurrence;
 import entities.MeetingRoom;
 import entities.MeetingRoomSlot;
 import enums.MeetingRoomSize;
@@ -21,12 +21,13 @@ import strategies.AssignMeetingRoomBySize;
 import strategies.RoomSelectionStrategy;
 
 public class MeetingRoomScheduler {
+    private record WorkingHours(LocalTime start, LocalTime end) {}
+
     private final MeetingRepository meetingRepository;
     private final MeetingRoomRepository meetingRoomRepository;
     private final RoomSelectionStrategy strategy;
 
-    private LocalTime workingHoursStart;
-    private LocalTime workingHoursEnd;
+    private volatile WorkingHours workingHours;
 
     public MeetingRoomScheduler() {
         this(new MeetingRepository(), new MeetingRoomRepository(), new AssignMeetingRoomBySize());
@@ -44,17 +45,14 @@ public class MeetingRoomScheduler {
         this.meetingRoomRepository = Objects.requireNonNull(meetingRoomRepository,
                 "meetingRoomRepository cannot be null");
         this.strategy = Objects.requireNonNull(strategy, "strategy cannot be null");
-        this.workingHoursStart = LocalTime.of(9, 0);
-        this.workingHoursEnd = LocalTime.of(18, 0);
+        this.workingHours = new WorkingHours(LocalTime.of(9, 0), LocalTime.of(18, 0));
     }
 
     public void configureWorkingHours(LocalTime startTime, LocalTime endTime) {
-        if (startTime.isAfter(endTime)) {
-            throw new IllegalArgumentException("End Time cant be smaller Than Start Time");
+        if (startTime == null || endTime == null || !startTime.isBefore(endTime)) {
+            throw new IllegalArgumentException("Working hours start must be strictly before end");
         }
-
-        this.workingHoursStart = startTime;
-        this.workingHoursEnd = endTime;
+        this.workingHours = new WorkingHours(startTime, endTime);
     }
 
     public MeetingRoom addMeetingRoom(MeetingRoomSize size) {
@@ -64,7 +62,17 @@ public class MeetingRoomScheduler {
     }
 
     public void removeMeetingRoom(UUID roomId) {
-        meetingRoomRepository.removeMeetingRoom(roomId);
+        MeetingRoom room = meetingRoomRepository.findById(roomId);
+        if (room == null) {
+            throw new IllegalArgumentException("Meeting room doesn't exist");
+        }
+        synchronized (room) {
+            if (!room.getSchedule().isEmpty()) {
+                throw new IllegalStateException("Cannot remove meeting room with active bookings");
+            }
+            room.changeStatus(MeetingRoomStatus.UNDER_MAINTENANCE);
+            meetingRoomRepository.removeMeetingRoom(roomId);
+        }
     }
 
     public void changeRoomAvailability(UUID roomId, MeetingRoomStatus status) {
@@ -81,7 +89,7 @@ public class MeetingRoomScheduler {
         return meeting;
     }
 
-    public boolean addMeetingOccurence(UUID meetingId, LocalDateTime startTime, LocalDateTime endTime) {
+    public boolean addMeetingOccurrence(UUID meetingId, LocalDateTime startTime, LocalDateTime endTime) {
         if (startTime == null || endTime == null || !startTime.isBefore(endTime)) {
             throw new IllegalArgumentException("Invalid time range");
         }
@@ -89,76 +97,84 @@ public class MeetingRoomScheduler {
         if (meeting == null) {
             throw new IllegalArgumentException("Meeting doesn't exist");
         }
-        if (meeting.getType() == MeetingType.ONE_TIME && !meeting.getOccurences().isEmpty()) {
-            throw new IllegalStateException("One-time meeting already has an occurrence");
+
+        synchronized (meeting) {
+            if (meeting.getType() == MeetingType.ONE_TIME && !meeting.getOccurrences().isEmpty()) {
+                throw new IllegalStateException("One-time meeting already has an occurrence");
+            }
+            if (meeting.hasOverlappingOccurrence(startTime, endTime)) {
+                return false;
+            }
+
+            int participantsCount = meeting.getParticipantCount();
+            MeetingOccurrence occurrence = bookSingleOccurrence(participantsCount, startTime, endTime);
+            if (occurrence == null) {
+                return false;
+            }
+            meeting.addOccurrence(occurrence);
+            return true;
         }
-
-        if (meeting.hasOverlappingOccurence(startTime, endTime)) {
-            return false;
-        }
-
-        int participantsCount = meeting.getParticitpantCount();
-        MeetingOccurence occurence = bookSingleOccurence(participantsCount, startTime, endTime);
-        if (occurence == null)
-            return false;
-
-        meeting.addOccurence(occurence);
-        return true;
     }
 
-    public boolean addRecurringMeetingOccurences(UUID meetingId, LocalDateTime startTime, LocalDateTime endTime,
+    public boolean addRecurringMeetingOccurrences(UUID meetingId, LocalDateTime startTime, LocalDateTime endTime,
             int days) {
         if (days < 1 || days > 7) {
             throw new IllegalArgumentException("Days must be between 1 and 7");
-
         }
         if (startTime == null || endTime == null || !startTime.isBefore(endTime)) {
             throw new IllegalArgumentException("Invalid time range");
         }
         Meeting meeting = meetingRepository.findById(meetingId);
-        if (meeting == null || meeting.getType() != MeetingType.RECURRING) {
+        if (meeting == null) {
             throw new IllegalArgumentException("Meeting doesn't exist");
         }
-
-        int participantsCount = meeting.getParticitpantCount();
-        List<MeetingOccurence> booked = new ArrayList<>();
-
-        for (int i = 0; i < days; i++) {
-            LocalDateTime occStart = startTime.plusDays(i);
-            LocalDateTime occEnd = endTime.plusDays(i);
-
-            if (meeting.hasOverlappingOccurence(occStart, occEnd)) {
-                for (MeetingOccurence prev : booked) {
-                    prev.getRoom().cancel(prev.getSlot().getId());
-                }
-                return false;
-            }
-
-            MeetingOccurence occurence = bookSingleOccurence(participantsCount, occStart, occEnd);
-            if (occurence == null) {
-                for (MeetingOccurence prev : booked) {
-                    prev.getRoom().cancel(prev.getSlot().getId());
-                }
-                return false;
-            }
-            booked.add(occurence);
+        if (meeting.getType() != MeetingType.RECURRING) {
+            throw new IllegalArgumentException("Meeting is not recurring");
         }
 
-        for (MeetingOccurence occ : booked) {
-            meeting.addOccurence(occ);
-        }
+        synchronized (meeting) {
+            int participantsCount = meeting.getParticipantCount();
+            List<MeetingOccurrence> booked = new ArrayList<>();
 
-        return true;
+            for (int i = 0; i < days; i++) {
+                LocalDateTime occStart = startTime.plusDays(i);
+                LocalDateTime occEnd = endTime.plusDays(i);
+
+                if (meeting.hasOverlappingOccurrence(occStart, occEnd)) {
+                    rollbackBookedOccurrences(booked);
+                    return false;
+                }
+
+                MeetingOccurrence occurrence = bookSingleOccurrence(participantsCount, occStart, occEnd);
+                if (occurrence == null) {
+                    rollbackBookedOccurrences(booked);
+                    return false;
+                }
+                booked.add(occurrence);
+            }
+
+            for (MeetingOccurrence occ : booked) {
+                meeting.addOccurrence(occ);
+            }
+            return true;
+        }
     }
 
-    private MeetingOccurence bookSingleOccurence(int participantsCount, LocalDateTime startTime,
+    private void rollbackBookedOccurrences(List<MeetingOccurrence> booked) {
+        for (MeetingOccurrence prev : booked) {
+            prev.getRoom().cancel(prev.getSlot().getId());
+        }
+    }
+
+    private MeetingOccurrence bookSingleOccurrence(int participantsCount, LocalDateTime startTime,
             LocalDateTime endTime) {
-        if (!isWithinWorkingHours(startTime, endTime))
+        if (!isWithinWorkingHours(startTime, endTime)) {
             return null;
+        }
 
         List<MeetingRoom> available = new ArrayList<>();
         for (MeetingRoom room : meetingRoomRepository.getAllMeetingRooms(participantsCount)) {
-            if (room.getStatus() == MeetingRoomStatus.AVAILABLE && room.isAvailable(startTime, endTime)) {
+            if (room.isAvailable(startTime, endTime)) {
                 available.add(room);
             }
         }
@@ -172,7 +188,7 @@ public class MeetingRoomScheduler {
             }
             MeetingRoomSlot slot = chosen.book(startTime, endTime);
             if (slot != null) {
-                return new MeetingOccurence(chosen, slot);
+                return new MeetingOccurrence(chosen, slot);
             }
             available.remove(chosen);
         }
@@ -184,32 +200,50 @@ public class MeetingRoomScheduler {
         if (!startTime.toLocalDate().equals(endTime.toLocalDate())) {
             return false;
         }
+        WorkingHours hours = this.workingHours;
         LocalTime start = startTime.toLocalTime();
         LocalTime end = endTime.toLocalTime();
-        return !start.isBefore(workingHoursStart) && !end.isAfter(workingHoursEnd);
+        return !start.isBefore(hours.start()) && !end.isAfter(hours.end());
     }
 
-    public void removeMeeting(UUID meetingId) {
+    public void removeMeeting(UUID meetingId, String requesterId) {
+        if (requesterId == null || requesterId.isBlank()) {
+            throw new IllegalArgumentException("Requester ID cannot be blank");
+        }
         Meeting meeting = meetingRepository.findById(meetingId);
         if (meeting == null) {
             return;
         }
-        for (MeetingOccurence occ : meeting.getOccurences()) {
-            occ.getRoom().cancel(occ.getSlot().getId());
+        synchronized (meeting) {
+            if (!meeting.hasParticipant(requesterId)) {
+                throw new SecurityException("Only meeting participants can cancel this meeting");
+            }
+            for (MeetingOccurrence occ : meeting.getOccurrences()) {
+                occ.getRoom().cancel(occ.getSlot().getId());
+                meeting.removeOccurrence(occ.getOccurrenceId());
+            }
+            meetingRepository.removeMeeting(meetingId);
         }
-        meetingRepository.removeMeeting(meetingId);
     }
 
-    public void removeMeetingOccurence(UUID meetingId, UUID occurenceId) {
+    public void removeMeetingOccurrence(UUID meetingId, UUID occurrenceId, String requesterId) {
+        if (requesterId == null || requesterId.isBlank()) {
+            throw new IllegalArgumentException("Requester ID cannot be blank");
+        }
         Meeting meeting = meetingRepository.findById(meetingId);
         if (meeting == null) {
             return;
         }
-        MeetingOccurence occ = meeting.findOccurence(occurenceId);
-        if (occ != null) {
-            occ.getRoom().cancel(occ.getSlot().getId());
+        synchronized (meeting) {
+            if (!meeting.hasParticipant(requesterId)) {
+                throw new SecurityException("Only meeting participants can cancel an occurrence");
+            }
+            MeetingOccurrence occ = meeting.findOccurrence(occurrenceId);
+            if (occ != null) {
+                occ.getRoom().cancel(occ.getSlot().getId());
+                meeting.removeOccurrence(occurrenceId);
+            }
         }
-        meeting.removeOccurence(occurenceId);
     }
 
     public List<MeetingRoomSlot> getRoomSchedule(UUID roomId) {
@@ -218,5 +252,12 @@ public class MeetingRoomScheduler {
             throw new IllegalArgumentException("Meeting room doesn't exist");
         }
         return room.getSchedule();
+    }
+
+    public List<Meeting> getUserUpcomingMeetings(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("User ID cannot be blank");
+        }
+        return meetingRepository.findUpcomingByParticipant(userId, LocalDateTime.now());
     }
 }

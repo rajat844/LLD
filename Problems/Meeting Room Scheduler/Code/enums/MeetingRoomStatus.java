@@ -1,6 +1,6 @@
 package enums;
 
 public enum MeetingRoomStatus {
-    UNBER_MAINTAINANCE,
+    UNDER_MAINTENANCE,
     AVAILABLE
 }

@@ -4,22 +4,24 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import enums.MeetingRoomSize;
 import enums.MeetingRoomStatus;
 
 public class MeetingRoom {
-    private UUID id;
+    private final UUID id;
     private final MeetingRoomSize size;
-    private HashMap<UUID, MeetingRoomSlot> bookedSlots;
+    private final Map<UUID, MeetingRoomSlot> bookedSlots;
     private MeetingRoomStatus status;
 
     public MeetingRoom(MeetingRoomSize size) {
         this.id = UUID.randomUUID();
-        this.size = size;
+        this.size = Objects.requireNonNull(size, "Room size cannot be null");
         this.bookedSlots = new HashMap<>();
-        status = MeetingRoomStatus.AVAILABLE;
+        this.status = MeetingRoomStatus.AVAILABLE;
     }
 
     public UUID getId() {
@@ -30,9 +32,12 @@ public class MeetingRoom {
         return size;
     }
 
-    public synchronized boolean isAvailable(LocalDateTime starTime, LocalDateTime endTime) {
-        for (UUID slotID : bookedSlots.keySet()) {
-            if (bookedSlots.get(slotID).overlaps(starTime, endTime)) {
+    public synchronized boolean isAvailable(LocalDateTime startTime, LocalDateTime endTime) {
+        if (this.status != MeetingRoomStatus.AVAILABLE) {
+            return false;
+        }
+        for (MeetingRoomSlot slot : bookedSlots.values()) {
+            if (slot.overlaps(startTime, endTime)) {
                 return false;
             }
         }
@@ -40,29 +45,29 @@ public class MeetingRoom {
     }
 
     public synchronized MeetingRoomSlot book(LocalDateTime startTime, LocalDateTime endTime) {
-        if (!isAvailable(startTime, endTime))
+        if (!isAvailable(startTime, endTime)) {
             return null;
+        }
         MeetingRoomSlot slot = new MeetingRoomSlot(startTime, endTime);
         bookedSlots.put(slot.getId(), slot);
         return slot;
     }
 
-    public void cancel(UUID slotId) {
-        bookedSlots.remove(slotId);
+    public synchronized void cancel(UUID slotId) {
+        if (slotId != null) {
+            bookedSlots.remove(slotId);
+        }
     }
 
-    public MeetingRoomStatus getStatus() {
+    public synchronized MeetingRoomStatus getStatus() {
         return status;
     }
 
-    public void changeStatus(MeetingRoomStatus status) {
-        this.status = status;
+    public synchronized void changeStatus(MeetingRoomStatus status) {
+        this.status = Objects.requireNonNull(status, "Status cannot be null");
     }
 
-    public List<MeetingRoomSlot> getSchedule() {
-        List<MeetingRoomSlot> schedule = new ArrayList<>();
-        schedule.addAll(bookedSlots.values());
-
-        return schedule;
+    public synchronized List<MeetingRoomSlot> getSchedule() {
+        return new ArrayList<>(bookedSlots.values());
     }
 }
