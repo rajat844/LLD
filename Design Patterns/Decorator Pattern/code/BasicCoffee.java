@@ -1,4 +1,4 @@
-class BasicCoffee implements Coffee {
+public class BasicCoffee implements Coffee {
     @Override
     public String getDescription() {
         return "Basic Coffee";

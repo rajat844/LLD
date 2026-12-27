@@ -1,50 +1,28 @@
 package entities;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class MeetingOccurence {
     private UUID occurenceId;
-    private LocalDateTime startTime;
-    private LocalDateTime endTime;
-    private UUID roomId;
-    private boolean cancelled;
+    private MeetingRoom meetingRoom;
+    private MeetingRoomSlot meetingRoomSlot;
 
-    public MeetingOccurence(LocalDateTime starTime, LocalDateTime endTime) {
-        if (!endTime.isAfter(startTime)) {
-            throw new IllegalArgumentException("End time must be after start time");
-        }
+    public MeetingOccurence(MeetingRoom meetingRoom, MeetingRoomSlot slot) {
         this.occurenceId = UUID.randomUUID();
-        this.startTime = starTime;
-        this.endTime = endTime;
-    }
-
-    public void assignRoom(UUID roomId) {
-        this.roomId = roomId;
-    }
-
-    public void cancel() {
-        cancelled = true;
+        this.meetingRoom = meetingRoom;
+        this.meetingRoomSlot = slot;
     }
 
     public UUID getOccurenceId() {
         return occurenceId;
     }
 
-    public LocalDateTime getStartTime() {
-        return startTime;
+    public MeetingRoom getRoom() {
+        return meetingRoom;
     }
 
-    public LocalDateTime getEndTime() {
-        return endTime;
-    }
-
-    public UUID getRoomId() {
-        return roomId;
-    }
-
-    public boolean isCancelled() {
-        return cancelled;
+    public MeetingRoomSlot getSlot() {
+        return meetingRoomSlot;
     }
 
 }

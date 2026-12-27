@@ -1,8 +1,8 @@
-package entities;
+package enums;
 
 public enum MeetingRoomSize {
-    SMALL(4),
-    MEDIUM(8),
+    SMALL(5),
+    MEDIUM(10),
     LARGE(20);
 
     private final int capacity;

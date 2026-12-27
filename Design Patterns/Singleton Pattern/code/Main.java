@@ -6,5 +6,4 @@ public class Main {
         singleton.print();
         holderSingleton.print();
     }
-
 }

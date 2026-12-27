@@ -1,4 +1,4 @@
-abstract class CoffeeDecorator implements Coffee {
+public abstract class CoffeeDecorator implements Coffee {
     final Coffee coffee;
 
     public CoffeeDecorator(Coffee coffee) {

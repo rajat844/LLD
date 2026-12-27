@@ -1,7 +1,6 @@
-package entities;
+package enums;
 
 public enum MeetingType {
     ONE_TIME,
-    WEEKLY,
-    MONTHLY
+    RECURRING
 }

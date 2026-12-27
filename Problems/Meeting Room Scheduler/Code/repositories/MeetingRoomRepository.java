@@ -3,10 +3,8 @@ package repositories;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
-import entities.MeetingRoomSize;
 import entities.MeetingRoom;
 
 public class MeetingRoomRepository {
@@ -20,21 +18,22 @@ public class MeetingRoomRepository {
         rooms.put(room.getId(), room);
     }
 
-    public void removeMeetingRoom(MeetingRoom room) {
-        if (rooms.containsKey(room.getId())) {
-            rooms.remove(room.getId());
-        }
+    public void removeMeetingRoom(UUID id) {
+        rooms.remove(id);
     }
 
-    public Optional<MeetingRoom> findById(UUID roomId) {
-        return Optional.ofNullable(rooms.get(roomId));
+    public MeetingRoom findById(UUID roomId) {
+        if (rooms.containsKey(roomId))
+            return rooms.get(roomId);
+
+        return null;
     }
 
-    public ArrayList<MeetingRoom> getAllMeetingRooms(MeetingRoomSize size) {
+    public ArrayList<MeetingRoom> getAllMeetingRooms(int participantsCount) {
         ArrayList<MeetingRoom> res = new ArrayList<>();
-        for (UUID id : rooms.keySet()) {
-            if (rooms.get(id).getSize().equals(size)) {
-                res.add(rooms.get(id));
+        for (MeetingRoom room : rooms.values()) {
+            if (room.getSize().getCapacity() >= participantsCount) {
+                res.add(room);
             }
         }
 

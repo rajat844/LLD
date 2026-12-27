@@ -1,4 +1,4 @@
-package roomSelectionStrategy;
+package strategies;
 
 import java.util.List;
 
