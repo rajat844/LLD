@@ -12,9 +12,9 @@ import code.logHandler.LogHandler;
 import code.logHandler.WarnHandler;
 import code.outputStrategy.OutputStrategy;
 
-class LogManager {
-    private static final class Holder {
-        static final LogManager INSTANCE = new LogManager();
+public class LogManager {
+    private static class Holder {
+        private static final LogManager INSTANCE = new LogManager();
     }
 
     private LogHandler firstHandler;
@@ -37,15 +37,15 @@ class LogManager {
         this.firstHandler = fatal;
     }
 
-    public static synchronized LogManager getInstance() {
+    public static LogManager getInstance() {
         return Holder.INSTANCE;
     }
 
-    void setOutput(LogType type, OutputStrategy out) {
-        handlers.get(type).getOutput(out);
+    public void setOutput(LogType type, OutputStrategy out) {
+        handlers.get(type).setOutput(out);
     }
 
-    private void log(LogType type, String msg) {
+    public void log(LogType type, String msg) {
         firstHandler.handle(new LogMessage(type, msg, LocalDateTime.now()));
     }
 }

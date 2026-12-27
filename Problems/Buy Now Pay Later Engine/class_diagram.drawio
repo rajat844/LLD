@@ -1,0 +1,237 @@
+<mxfile host="65bd71144e">
+    <diagram id="9xR5AqGCk3T21aYKQq9p" name="Page-1">
+        <mxGraphModel dx="3695" dy="1861" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-28" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-38" style="edgeStyle=none;html=1;exitX=0.454;exitY=1.016;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="QfgNqNhGFSWAr3hxAWkv-26" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-133.92999999999984" y="485.49" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-2" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Order Service" vertex="1">
+                    <mxGeometry height="140" width="340" x="15" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-3" parent="QfgNqNhGFSWAr3hxAWkv-2" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="&lt;div&gt;- orders : Map&amp;lt;UUID, Order&amp;gt;&amp;nbsp;&lt;/div&gt;&lt;div&gt;- processedRequests : Map&amp;lt;String, Order&amp;gt;&lt;/div&gt;- paymentService : PaymentService&lt;br&gt;&amp;nbsp;&lt;br&gt;+ placeOrder() : Order&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="90" width="340" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-4" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-3" style="edgeStyle=none;html=1;endArrow=open;endFill=0;dashed=1;" target="QfgNqNhGFSWAr3hxAWkv-5">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="220" y="560" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-9" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-5" style="edgeStyle=none;html=1;startArrow=diamond;startFill=1;endArrow=none;endFill=0;" target="QfgNqNhGFSWAr3hxAWkv-7" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-22" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-5" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;endArrow=none;endFill=0;startArrow=diamondThin;startFill=0;" target="QfgNqNhGFSWAr3hxAWkv-19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-5" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Order" vertex="1">
+                    <mxGeometry height="180" width="190" x="90" y="535" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-6" parent="QfgNqNhGFSWAr3hxAWkv-5" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- accountId : UUID&lt;div&gt;- orderId : UUID&lt;/div&gt;&lt;div&gt;- contents : List&amp;lt;Items&amp;gt;&amp;nbsp;&lt;/div&gt;&lt;div&gt;- totalAmount : int&lt;/div&gt;&lt;div&gt;- payment : Payment&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ getTotalAmount() : int&lt;/div&gt;&lt;div&gt;+ setPayment() : void&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="130" width="190" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-18" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-7" style="edgeStyle=none;html=1;endArrow=open;endFill=0;" target="QfgNqNhGFSWAr3hxAWkv-16" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-7" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Payment" vertex="1">
+                    <mxGeometry height="190" width="250" x="60" y="780" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-8" parent="QfgNqNhGFSWAr3hxAWkv-7" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- paymentId : UUID&lt;div&gt;- idempotencyKey : UUID&lt;br&gt;&lt;div&gt;- amount : int&lt;div&gt;- paymentMethod : String&lt;/div&gt;&lt;/div&gt;&lt;div&gt;- paymentStatus : OrderPaymentStatus&lt;/div&gt;&lt;div&gt;- timeStamp : LocalDateTime&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ getPaymentMethod() : String&lt;/div&gt;&lt;div&gt;+ getPaymentStatus() : OrderPaymentStatus&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="140" width="250" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-21" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-13" style="edgeStyle=none;html=1;" target="QfgNqNhGFSWAr3hxAWkv-19" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-13" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Account Service" vertex="1">
+                    <mxGeometry height="150" width="240" x="440" y="310" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-14" parent="QfgNqNhGFSWAr3hxAWkv-13" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- account : Map&amp;lt;UUID, Account&amp;gt;&amp;nbsp;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ createAccount() : Account&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;+ changeAccountStatus() : void&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;+ getAccount() : Account&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="100" width="240" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-16" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Order Payment Status&lt;div&gt;(Enum)&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="130" width="140" x="115" y="1020" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-17" parent="QfgNqNhGFSWAr3hxAWkv-16" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- PAID&lt;div&gt;- PENDING&lt;/div&gt;&lt;div&gt;- IN_PROGRESS&lt;/div&gt;&lt;div&gt;- FAILED&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="80" width="140" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-25" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-19" style="edgeStyle=none;html=1;" target="QfgNqNhGFSWAr3hxAWkv-23" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-19" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Account" vertex="1">
+                    <mxGeometry height="200" width="250" x="435" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-20" parent="QfgNqNhGFSWAr3hxAWkv-19" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- accountId : UUID&lt;div&gt;- creditLimit : int&lt;/div&gt;&lt;div&gt;- availableLimit : int&lt;/div&gt;&lt;div&gt;- accountStatus : AccountBNPLStatus&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ isActive() : boolean&lt;/div&gt;&lt;div&gt;+ deductLimit() : void&lt;/div&gt;&lt;div&gt;+ restoreLimit() : void&lt;/div&gt;&lt;div&gt;+ updateStatus() : void&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="150" width="250" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-23" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Account BNPL Status" vertex="1">
+                    <mxGeometry height="150" width="240" x="440" y="770" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-24" parent="QfgNqNhGFSWAr3hxAWkv-23" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- ACTIVE&lt;div&gt;- BLACKLISTED&lt;/div&gt;&lt;div&gt;- BLOCKED&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="100" width="240" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-26" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Payment Strategies" vertex="1">
+                    <mxGeometry height="90" width="160" x="-330" y="500" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-27" parent="QfgNqNhGFSWAr3hxAWkv-26" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="+ pay() : Payment" vertex="1">
+                    <mxGeometry height="40" width="160" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-33" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-29" style="edgeStyle=none;html=1;endArrow=block;endFill=0;dashed=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="QfgNqNhGFSWAr3hxAWkv-27">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-435" y="800" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-29" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Pay Now Strategy" vertex="1">
+                    <mxGeometry height="90" width="160" x="-450" y="720" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-30" parent="QfgNqNhGFSWAr3hxAWkv-29" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="+ pay() : Payment" vertex="1">
+                    <mxGeometry height="40" width="160" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-31" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="BNPL Strategy" vertex="1">
+                    <mxGeometry height="90" width="160" x="-250" y="720" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-32" parent="QfgNqNhGFSWAr3hxAWkv-31" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="+ pay() : Payment" vertex="1">
+                    <mxGeometry height="40" width="160" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-34" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-31" style="edgeStyle=none;html=1;entryX=0.75;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;endArrow=block;endFill=0;dashed=1;" target="QfgNqNhGFSWAr3hxAWkv-27">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-530" y="915" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-36" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-3" style="edgeStyle=none;html=1;exitX=0;exitY=0.25;exitDx=0;exitDy=0;" target="QfgNqNhGFSWAr3hxAWkv-37">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-70" y="560" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-37" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Payment Service" vertex="1">
+                    <mxGeometry height="120" width="330" x="-400" y="320" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-38" parent="QfgNqNhGFSWAr3hxAWkv-37" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- paymentStrategies : Map&amp;lt;String, PaymentStrategies&amp;gt;&lt;div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ pay() : Payment&lt;/div&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="330" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-39" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="BNPL Service" vertex="1">
+                    <mxGeometry height="150" width="330" x="-350" y="910" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-45" parent="QfgNqNhGFSWAr3hxAWkv-39" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="- bnpls : Map&amp;lt;UUID,BNPL&amp;gt;&amp;nbsp;&lt;div&gt;- accountService : AccountService&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ createBNPL() : BNPL&lt;/div&gt;&lt;div&gt;+ getBNPLsByAccount() : List&amp;lt;BNPLs&amp;gt;&lt;/div&gt;&lt;div&gt;+ evalueateOverdues() : void&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="100" width="330" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-50" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-45" style="edgeStyle=none;html=1;entryX=0.448;entryY=0.008;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="QfgNqNhGFSWAr3hxAWkv-64">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-120" y="1260" as="sourcePoint"/>
+                        <mxPoint x="-290" y="1289.9993630573251" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-110" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-45" style="edgeStyle=none;html=1;exitX=0.97;exitY=0.222;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;" target="QfgNqNhGFSWAr3hxAWkv-13">
+                    <mxGeometry relative="1" x="-0.0433" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="30" y="982.2"/>
+                            <mxPoint x="30" y="1220"/>
+                            <mxPoint x="830" y="1210"/>
+                            <mxPoint x="830" y="385"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-68" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-47" style="edgeStyle=none;html=1;" target="QfgNqNhGFSWAr3hxAWkv-66" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-69" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-47" style="edgeStyle=none;html=1;" target="QfgNqNhGFSWAr3hxAWkv-70">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="100" y="1220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-47" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Repayment Service" vertex="1">
+                    <mxGeometry height="190" width="280" x="-820" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-48" parent="QfgNqNhGFSWAr3hxAWkv-47" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- repaymentStrategies : List&amp;lt;RepaymentStrategy&amp;gt;&lt;div&gt;- processedRequests : Map&amp;lt;String, Repayment&amp;gt;&lt;/div&gt;&lt;div&gt;- bnplService : BNPLService&lt;/div&gt;&lt;div&gt;- AccountService : AccountService&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ paid()&lt;br&gt;+overdue()&lt;/div&gt;&lt;div&gt;+ chooseRepayment()&lt;/div&gt;&lt;div&gt;+ getRepayment()&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="140" width="280" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-87" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-64" style="edgeStyle=none;html=1;" target="QfgNqNhGFSWAr3hxAWkv-85" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-64" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="BNPL" vertex="1">
+                    <mxGeometry height="280" width="260" x="-300" y="1140" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-65" parent="QfgNqNhGFSWAr3hxAWkv-64" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="&lt;div&gt;- bnplId : UUID&lt;/div&gt;- orderId : UUID&lt;div&gt;- accountId : UUID&lt;br&gt;&lt;div&gt;- amount : int&lt;/div&gt;&lt;div&gt;- remainingAmount : int&lt;/div&gt;&lt;div&gt;- lateFees : int&lt;/div&gt;&lt;div&gt;- dueDate : LocalDateTime&lt;/div&gt;&lt;div&gt;- status&lt;/div&gt;&lt;div&gt;- repayments : List&amp;lt;Repayments&amp;gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ getRemainingAmount() : int&lt;br&gt;+ getTotalAmount() : int&lt;/div&gt;&lt;div&gt;+ getRepayments() : List&amp;lt;Repayments&amp;gt;&lt;/div&gt;&lt;div&gt;+ getStatus() : BNPLStatus&lt;/div&gt;&lt;/div&gt;&lt;div&gt;+ applyRepayments() : void&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="230" width="260" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-66" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Repayment" vertex="1">
+                    <mxGeometry height="170" width="280" x="-1100" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-67" parent="QfgNqNhGFSWAr3hxAWkv-66" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- repaymentId : UUID&lt;div&gt;- amount : int&lt;/div&gt;&lt;div&gt;- bnplId : UUID&lt;/div&gt;&lt;div&gt;- idempotencyKey : String&lt;/div&gt;&lt;div&gt;- timeStamp : LocalDateTime&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ getAmount() : int&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="120" width="280" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-77" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-70" style="edgeStyle=none;html=1;startArrow=block;startFill=0;endArrow=none;endFill=0;dashed=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="QfgNqNhGFSWAr3hxAWkv-75" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-431" y="1570" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-84" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-70" style="edgeStyle=none;html=1;dashed=1;endArrow=none;endFill=0;startArrow=block;startFill=0;" target="QfgNqNhGFSWAr3hxAWkv-82" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-70" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Repayment Startegies" vertex="1">
+                    <mxGeometry height="90" width="160" x="-760" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-71" parent="QfgNqNhGFSWAr3hxAWkv-70" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="+ repay() : Repayment" vertex="1">
+                    <mxGeometry height="40" width="160" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-75" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Pay Emi" vertex="1">
+                    <mxGeometry height="90" width="160" x="-830" y="800" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-76" parent="QfgNqNhGFSWAr3hxAWkv-75" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="+ repay() : Repayment" vertex="1">
+                    <mxGeometry height="40" width="160" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-82" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="Full Pay" vertex="1">
+                    <mxGeometry height="90" width="160" x="-640" y="800" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-83" parent="QfgNqNhGFSWAr3hxAWkv-82" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="+ repay() : Repayment" vertex="1">
+                    <mxGeometry height="40" width="160" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-85" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="BNPL Status" vertex="1">
+                    <mxGeometry height="120" width="140" x="-240" y="1480" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-86" parent="QfgNqNhGFSWAr3hxAWkv-85" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- ONGOING&lt;br&gt;&lt;div&gt;- OVERDUE&lt;/div&gt;&lt;div&gt;- COMPLETED&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="70" width="140" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-106" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-102" style="edgeStyle=none;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="QfgNqNhGFSWAr3hxAWkv-13">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-102" parent="1" style="swimlane;swimlaneCorners=1;childLayout=stackLayout;horizontal=1;startSize=50;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;arcSize=4;whiteSpace=wrap;html=1;" value="BNPL Engine" vertex="1">
+                    <mxGeometry height="210" width="270" x="-30" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-103" parent="QfgNqNhGFSWAr3hxAWkv-102" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;spacingRight=4;fontSize=12;verticalAlign=top;rotatable=0;part=1;html=1;whiteSpace=wrap;" value="- accountService : AccountService&lt;div&gt;- orderService : OrderService&lt;/div&gt;&lt;div&gt;- paymentService : PaymentsSevice&lt;/div&gt;&lt;div&gt;- repaymentService : Repayment&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+ createAccount() : Account&lt;/div&gt;&lt;div&gt;+ placeOrder() : Order&lt;/div&gt;&lt;div&gt;+ getActiveBNPLs() : List&amp;lt;BNPL&amp;gt;&lt;/div&gt;&lt;div&gt;+ replay() : Repayment&lt;/div&gt;&lt;div&gt;+ runOverDueCheck() : void&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+                    <mxGeometry height="160" width="270" y="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-104" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-102" style="edgeStyle=none;html=1;entryX=0.471;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="QfgNqNhGFSWAr3hxAWkv-37">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-105" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-103" style="edgeStyle=none;html=1;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="QfgNqNhGFSWAr3hxAWkv-2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-109" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-48" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="QfgNqNhGFSWAr3hxAWkv-45">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="-470" y="415"/>
+                            <mxPoint x="-460" y="1010"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-111" edge="1" parent="1" style="edgeStyle=none;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="QfgNqNhGFSWAr3hxAWkv-39">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-185" y="810" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="QfgNqNhGFSWAr3hxAWkv-112" edge="1" parent="1" source="QfgNqNhGFSWAr3hxAWkv-48" style="edgeStyle=none;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="QfgNqNhGFSWAr3hxAWkv-14">
+                    <mxGeometry relative="1" x="0.0177" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="-460" y="450"/>
+                            <mxPoint x="-450" y="1700"/>
+                            <mxPoint x="730" y="1700"/>
+                            <mxPoint x="740" y="410"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

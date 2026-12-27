@@ -4,6 +4,10 @@ public class Singleton {
     private Singleton() {
     }
 
+    public void print() {
+        System.out.println("I am Singleton");
+    }
+
     public static Singleton getInstance() {
         if (INSTANCE == null) {
             INSTANCE = new Singleton();

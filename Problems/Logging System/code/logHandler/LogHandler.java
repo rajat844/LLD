@@ -18,7 +18,7 @@ public abstract class LogHandler {
         return next;
     }
 
-    public void getOutput(OutputStrategy out) {
+    public void setOutput(OutputStrategy out) {
         this.output = out;
     }
 

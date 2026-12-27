@@ -1,15 +1,13 @@
-import code.Singleton;
-
 class Singleton {
-    private static final Singleton INSTANCE;
+    private static Singleton INSTANCE;
 
     private Singleton() {
-        INSTANCE = new Singleton();
     }
 
     public static Singleton getInstance() {
-        if(INSTANCE == null) {
-            
+        if (INSTANCE == null) {
+            INSTANCE = new Singleton();
         }
+        return INSTANCE;
     }
 }

@@ -1,49 +1,49 @@
 public class User {
     private final String name;
-    private final int age;
     private final String email;
+    private final String phoneNumber;
 
-    User(UserBuilder builder) {
-        this.name = builder.name;
-        this.age = builder.age;
-        this.email = builder.email;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public int getAge() {
-        return age;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public class UserBuilder {
-        private final String name;
-        private int age;
+    public static class UserBuilder {
+        private String name;
         private String email;
+        private String phoneNumber;
 
-        public UserBuilder(String name) {
+        public UserBuilder setName(String name) {
             this.name = name;
-        }
-
-        public UserBuilder age(int age) {
-            if (age < 0)
-                throw new IllegalArgumentException();
-            this.age = age;
             return this;
         }
 
-        public UserBuilder email(String email) {
+        public UserBuilder setEmail(String email) {
             this.email = email;
+            return this;
+        }
+
+        public UserBuilder setPhoneNumber(String phoneNumber) {
+            this.phoneNumber = phoneNumber;
             return this;
         }
 
         public User build() {
             return new User(this);
         }
+
+    }
+
+    private User(UserBuilder builder) {
+        name = builder.name;
+        email = builder.email;
+        phoneNumber = builder.phoneNumber;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
     }
 }
