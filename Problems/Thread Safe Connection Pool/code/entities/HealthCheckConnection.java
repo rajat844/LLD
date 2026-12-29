@@ -1,6 +1,4 @@
-package code.decorator;
-
-import code.connection.Connection;
+package code.entities;
 
 public class HealthCheckConnection extends ConnectionDecorator {
     private long createdAt;

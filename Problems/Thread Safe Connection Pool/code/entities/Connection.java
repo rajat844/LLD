@@ -1,4 +1,4 @@
-package code.connection;
+package code.entities;
 
 public interface Connection {
     void execute(String query);
