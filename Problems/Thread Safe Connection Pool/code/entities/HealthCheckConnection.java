@@ -1,27 +1,35 @@
-package code.entities;
+package entities;
+
+import java.util.concurrent.TimeUnit;
 
 public class HealthCheckConnection extends ConnectionDecorator {
-    private long createdAt;
-    private long maxLifeTime;
+    private final long createdAtMillis;
+    private final long createdAtNanos;
+    private final long maxLifeTimeMs;
+    private final long maxLifeTimeNanos;
 
-    public HealthCheckConnection(Connection wrappedConnection, long maxLifeTime) {
+    public HealthCheckConnection(Connection wrappedConnection, long maxLifeTimeMs) {
         super(wrappedConnection);
-        this.createdAt = System.currentTimeMillis();
-        this.maxLifeTime = maxLifeTime;
+        if (maxLifeTimeMs <= 0) {
+            throw new IllegalArgumentException("maxLifeTimeMs must be positive");
+        }
+        this.createdAtMillis = System.currentTimeMillis();
+        this.createdAtNanos = System.nanoTime();
+        this.maxLifeTimeMs = maxLifeTimeMs;
+        this.maxLifeTimeNanos = TimeUnit.MILLISECONDS.toNanos(maxLifeTimeMs);
     }
 
     @Override
     public boolean isValid() {
-        if (System.currentTimeMillis() - this.createdAt > maxLifeTime)
-            return false;
-        return true;
+        long elapsedNanos = System.nanoTime() - this.createdAtNanos;
+        return elapsedNanos <= maxLifeTimeNanos && super.isValid();
     }
 
     public long getCreatedAt() {
-        return createdAt;
+        return createdAtMillis;
     }
 
     public long getMaxLifeTime() {
-        return maxLifeTime;
+        return maxLifeTimeMs;
     }
 }

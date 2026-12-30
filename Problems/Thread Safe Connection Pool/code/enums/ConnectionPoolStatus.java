@@ -1,4 +1,4 @@
-package code.enums;
+package enums;
 
 public enum ConnectionPoolStatus {
     ACTIVE,

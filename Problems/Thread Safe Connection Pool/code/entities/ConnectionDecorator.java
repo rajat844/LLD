@@ -1,32 +1,26 @@
-package code.entities;
+package entities;
+
+import java.util.Objects;
 
 public abstract class ConnectionDecorator implements Connection {
-    protected Connection connection;
+    protected final Connection connection;
 
     public ConnectionDecorator(Connection wrappedConnection) {
-        this.connection = wrappedConnection;
+        this.connection = Objects.requireNonNull(wrappedConnection, "Wrapped connection cannot be null");
     }
 
     @Override
     public void execute(String query) {
-        if (connection != null) {
-            connection.execute(query);
-        }
+        connection.execute(query);
     }
 
     @Override
     public void close() {
-        if (connection != null) {
-            connection.close();
-        }
+        connection.close();
     }
 
     @Override
     public boolean isValid() {
-        return connection != null && connection.isValid();
-    }
-
-    public Connection getWrappedConnection() {
-        return connection;
+        return connection.isValid();
     }
 }

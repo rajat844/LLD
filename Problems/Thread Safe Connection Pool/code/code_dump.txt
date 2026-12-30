@@ -1,0 +1,561 @@
+
+===== ./Main.java =====
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import entities.Connection;
+import services.ConnectionPool;
+
+public class Main {
+    private static int passed = 0;
+    private static int failed = 0;
+
+    public static void main(String[] args) throws Exception {
+        runTest("1. Pool pre-warms minIdle connections", Main::testMinIdlePrewarming);
+        runTest("2. Acquire, execute, and release reuses connection", Main::testAcquireExecuteReleaseReuse);
+        runTest("3. Closed handle rejects execute and ignores double close", Main::testClosedHandleAndDoubleClose);
+        runTest("4. Pool caps at maxPoolSize and recovers on release", Main::testMaxPoolSizeCapAndTimeout);
+        runTest("5. Repeated acquire/close cycles retain PoolDecorator behavior",
+                Main::testRepeatedReusePreservesPoolDecorator);
+        runTest("6. Expired idle connection is replaced on acquire", Main::testExpiredConnectionReplacement);
+        runTest("7. Concurrent burst never exceeds maxPoolSize", Main::testConcurrentBurstCap);
+        runTest("8. Multi-threaded acquire/execute/release stress test", Main::testConcurrentAcquireReleaseStress);
+
+        System.out.println("\n==========================================");
+        System.out.printf("SUMMARY: %d passed, %d failed (total %d)%n", passed, failed, passed + failed);
+        System.out.println("==========================================");
+
+        if (failed > 0) {
+            System.exit(1);
+        }
+    }
+
+    private static void testMinIdlePrewarming() {
+        ConnectionPool pool = new ConnectionPool(4);
+        assertEquals(2, pool.getCurrentSize(), "Pool should pre-warm maxPoolSize / 2 = 2 connections");
+    }
+
+    private static void testAcquireExecuteReleaseReuse() throws Exception {
+        ConnectionPool pool = new ConnectionPool(4);
+        Connection conn = pool.acquire();
+        assertTrue(conn != null, "Acquired connection must not be null");
+        assertTrue(conn.isValid(), "Acquired connection must be valid");
+
+        conn.execute("SELECT 1");
+        conn.close();
+
+        assertEquals(2, pool.getCurrentSize(), "Releasing connection should not increase currentSize");
+
+        Connection reused = pool.acquire();
+        assertTrue(reused != null && reused.isValid(), "Reused connection must be valid");
+        reused.execute("SELECT 2");
+        reused.close();
+        assertEquals(2, pool.getCurrentSize(), "Reusing idle connection should keep currentSize at minIdle");
+    }
+
+    private static void testClosedHandleAndDoubleClose() throws Exception {
+        ConnectionPool pool = new ConnectionPool(2);
+        Connection c1 = pool.acquire();
+        c1.close();
+
+        assertThrows(IllegalStateException.class,
+                () -> c1.execute("SELECT 1"),
+                "Executing on a closed connection handle must throw IllegalStateException");
+
+        // Double close must be a safe no-op and must not duplicate entries in idleQueue
+        c1.close();
+
+        Connection a = pool.acquire();
+        Connection b = pool.acquire();
+        assertTrue(a != b, "Double-closing c1 must not put duplicate references of the same connection into pool");
+        a.close();
+        b.close();
+    }
+
+    private static void testMaxPoolSizeCapAndTimeout() throws Exception {
+        ConnectionPool pool = new ConnectionPool(3);
+        Connection c1 = pool.acquire();
+        Connection c2 = pool.acquire();
+        Connection c3 = pool.acquire();
+        assertEquals(3, pool.getCurrentSize(), "Pool should scale up to maxPoolSize = 3");
+
+        assertThrows(TimeoutException.class,
+                pool::acquire,
+                "Acquiring a 4th connection while 3 are active must throw TimeoutException");
+        assertEquals(3, pool.getCurrentSize(), "Failed acquire must not increment currentSize past maxPoolSize");
+
+        c1.close();
+        Connection c4 = pool.acquire();
+        assertTrue(c4 != null && c4.isValid(), "Acquiring after a release must succeed");
+        assertEquals(3, pool.getCurrentSize(), "Pool size must remain capped at 3");
+
+        c2.close();
+        c3.close();
+        c4.close();
+    }
+
+    private static void testRepeatedReusePreservesPoolDecorator() throws Exception {
+        ConnectionPool pool = new ConnectionPool(2);
+        for (int i = 0; i < 6; i++) {
+            Connection c1 = pool.acquire();
+            Connection c2 = pool.acquire();
+            c1.execute("SELECT " + i);
+            c2.execute("SELECT " + i);
+            c1.close();
+            c2.close();
+
+            assertThrows(IllegalStateException.class,
+                    () -> c1.execute("SELECT AFTER CLOSE"),
+                    "Iteration " + i + ": closed handle must reject execute (PoolDecorator must remain attached)");
+        }
+        assertEquals(2, pool.getCurrentSize(), "Repeated acquire/close must not leak or grow beyond maxPoolSize");
+    }
+
+    private static void testExpiredConnectionReplacement() throws Exception {
+        ConnectionPool pool = new ConnectionPool(2);
+        // HealthCheckConnection uses maxLifeTime = 50ms in ConnectionFactory
+        Thread.sleep(80);
+
+        Connection fresh = pool.acquire();
+        assertTrue(fresh != null, "Acquire after idle expiry must return a replacement connection");
+        assertTrue(fresh.isValid(), "Replacement connection must be valid");
+        fresh.execute("SELECT 1");
+        fresh.close();
+        assertTrue(pool.getCurrentSize() <= 2, "Replacing expired connection must not exceed maxPoolSize");
+    }
+
+    private static void testConcurrentBurstCap() throws Exception {
+        int maxPoolSize = 3;
+        int threads = 8;
+        ConnectionPool pool = new ConnectionPool(maxPoolSize);
+
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        CountDownLatch releaseHold = new CountDownLatch(1);
+
+        AtomicInteger acquiredCount = new AtomicInteger(0);
+        AtomicInteger timeoutCount = new AtomicInteger(0);
+        Set<Connection> borrowed = Collections.newSetFromMap(new IdentityHashMap<>());
+        List<Future<?>> futures = new ArrayList<>();
+
+        for (int i = 0; i < threads; i++) {
+            futures.add(executor.submit(() -> {
+                ready.countDown();
+                start.await();
+                try {
+                    Connection conn = pool.acquire();
+                    synchronized (borrowed) {
+                        borrowed.add(conn);
+                    }
+                    acquiredCount.incrementAndGet();
+                    releaseHold.await();
+                    conn.close();
+                } catch (TimeoutException expected) {
+                    timeoutCount.incrementAndGet();
+                }
+                return null;
+            }));
+        }
+
+        ready.await();
+        start.countDown();
+        // Wait briefly for all threads to finish acquiring before releasing
+        Thread.sleep(100);
+        releaseHold.countDown();
+
+        for (Future<?> f : futures) {
+            f.get();
+        }
+        executor.shutdown();
+
+        assertEquals(maxPoolSize, acquiredCount.get(),
+                "Exactly maxPoolSize threads should succeed in concurrent burst");
+        assertEquals(threads - maxPoolSize, timeoutCount.get(),
+                "Remaining threads should receive TimeoutException");
+        assertEquals(maxPoolSize, borrowed.size(),
+                "All concurrently acquired connections must be distinct instances");
+        assertEquals(maxPoolSize, pool.getCurrentSize(),
+                "currentSize must never exceed maxPoolSize under concurrent burst");
+    }
+
+    private static void testConcurrentAcquireReleaseStress() throws Exception {
+        int maxPoolSize = 4;
+        int workers = 10;
+        int iterations = 50;
+        ConnectionPool pool = new ConnectionPool(maxPoolSize);
+
+        ExecutorService executor = Executors.newFixedThreadPool(workers);
+        CountDownLatch start = new CountDownLatch(1);
+        AtomicInteger activeInUse = new AtomicInteger(0);
+        AtomicInteger maxObservedActive = new AtomicInteger(0);
+        List<Future<?>> futures = new ArrayList<>();
+
+        for (int w = 0; w < workers; w++) {
+            futures.add(executor.submit(() -> {
+                start.await();
+                for (int i = 0; i < iterations; i++) {
+                    try {
+                        Connection conn = pool.acquire();
+                        int nowActive = activeInUse.incrementAndGet();
+                        maxObservedActive.accumulateAndGet(nowActive, Math::max);
+                        conn.execute("SELECT 1");
+                        activeInUse.decrementAndGet();
+                        conn.close();
+                    } catch (TimeoutException ignored) {
+                        // Acceptable under contention when all 4 connections are checked out
+                    }
+                }
+                return null;
+            }));
+        }
+
+        start.countDown();
+        for (Future<?> f : futures) {
+            f.get();
+        }
+        executor.shutdown();
+
+        assertTrue(maxObservedActive.get() <= maxPoolSize,
+                "Simultaneous active connections (" + maxObservedActive.get() + ") exceeded maxPoolSize");
+        assertTrue(pool.getCurrentSize() <= maxPoolSize,
+                "pool.getCurrentSize() (" + pool.getCurrentSize() + ") exceeded maxPoolSize");
+    }
+
+    // --- Test Helpers ---
+
+    private static void runTest(String name, ThrowingRunnable test) {
+        try {
+            test.run();
+            passed++;
+            System.out.println("[PASS] " + name);
+        } catch (Throwable t) {
+            failed++;
+            System.out.println("[FAIL] " + name + " -> " + t.getClass().getSimpleName() + ": " + t.getMessage());
+        }
+    }
+
+    @FunctionalInterface
+    private interface ThrowingRunnable {
+        void run() throws Exception;
+    }
+
+    private static void assertTrue(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    private static void assertEquals(Object expected, Object actual, String message) {
+        if (!java.util.Objects.equals(expected, actual)) {
+            throw new AssertionError(message + " (expected: " + expected + ", actual: " + actual + ")");
+        }
+    }
+
+    private static void assertThrows(Class<? extends Throwable> expectedType, ThrowingRunnable action, String message) {
+        try {
+            action.run();
+        } catch (Throwable t) {
+            if (expectedType.isInstance(t)) {
+                return;
+            }
+            throw new AssertionError(message + " (expected " + expectedType.getSimpleName()
+                    + " but threw " + t.getClass().getSimpleName() + ": " + t.getMessage() + ")");
+        }
+        throw new AssertionError(
+                message + " (expected " + expectedType.getSimpleName() + " but nothing was thrown)");
+    }
+}
+
+===== ./entities/BasicConnection.java =====
+package entities;
+
+import enums.ConnectionStatus;
+
+public class BasicConnection implements Connection {
+    private ConnectionStatus status;
+
+    public BasicConnection() {
+        this.status = ConnectionStatus.ACTIVE;
+    }
+
+    @Override
+    public void execute(String query) {
+        // Execute the command
+    }
+
+    @Override
+    public void close() {
+        this.status = ConnectionStatus.IDLE;
+    }
+
+    @Override
+    public boolean isValid() {
+        return status != ConnectionStatus.HALTED;
+    }
+
+}
+
+===== ./entities/Connection.java =====
+package entities;
+
+public interface Connection {
+    void execute(String query);
+    void close();
+    boolean isValid();
+}
+
+
+===== ./entities/ConnectionDecorator.java =====
+package entities;
+
+public abstract class ConnectionDecorator implements Connection {
+    protected Connection connection;
+
+    public ConnectionDecorator(Connection wrappedConnection) {
+        this.connection = wrappedConnection;
+    }
+
+    @Override
+    public void execute(String query) {
+        if (connection != null) {
+            connection.execute(query);
+        }
+    }
+
+    @Override
+    public void close() {
+        if (connection != null) {
+            connection.close();
+        }
+    }
+
+    @Override
+    public boolean isValid() {
+        return connection != null && connection.isValid();
+    }
+
+    public Connection getWrappedConnection() {
+        return connection;
+    }
+}
+
+===== ./entities/HealthCheckConnection.java =====
+package entities;
+
+public class HealthCheckConnection extends ConnectionDecorator {
+    private long createdAt;
+    private long maxLifeTime;
+
+    public HealthCheckConnection(Connection wrappedConnection, long maxLifeTime) {
+        super(wrappedConnection);
+        this.createdAt = System.currentTimeMillis();
+        this.maxLifeTime = maxLifeTime;
+    }
+
+    @Override
+    public boolean isValid() {
+        if (System.currentTimeMillis() - this.createdAt > maxLifeTime)
+            return false;
+        return System.currentTimeMillis() - this.createdAt <= maxLifeTime;
+    }
+
+    public long getCreatedAt() {
+        return createdAt;
+    }
+
+    public long getMaxLifeTime() {
+        return maxLifeTime;
+    }
+}
+
+===== ./entities/MetricsDecorator.java =====
+package entities;
+
+public class MetricsDecorator extends ConnectionDecorator {
+
+    public MetricsDecorator(Connection wrappedConnection) {
+        super(wrappedConnection);
+    }
+
+    @Override
+    public void execute(String query) {
+        super.execute(query);
+        // Measure latency
+    }
+}
+
+===== ./entities/PoolDecorator.java =====
+package entities;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import services.ConnectionPool;
+
+public class PoolDecorator extends ConnectionDecorator {
+    private ConnectionPool pool;
+    private final AtomicBoolean closed = new AtomicBoolean();
+
+    public PoolDecorator(Connection wrappedConnection, ConnectionPool pool) {
+        super(wrappedConnection);
+        this.pool = pool;
+        closed.set(false);
+    }
+
+    @Override
+    public void execute(String query) {
+        if (closed.get()) {
+            throw new IllegalStateException("Cannot execute on a closed connection handle");
+        }
+        connection.execute(query);
+
+    }
+
+    @Override
+    public void close() {
+        if (closed.compareAndSet(false, true)) {
+            pool.release(this.connection);
+        }
+    }
+
+    @Override
+    public boolean isValid() {
+        return !closed.get() && super.isValid();
+    }
+
+    public ConnectionPool getPool() {
+        return pool;
+    }
+}
+
+===== ./enums/ConnectionPoolStatus.java =====
+package enums;
+
+public enum ConnectionPoolStatus {
+    ACTIVE,
+    WAITING_FOR_SHUTDOWN,
+    SHUTDOWN    
+}
+
+===== ./enums/ConnectionStatus.java =====
+package enums;
+
+public enum ConnectionStatus {
+    ACTIVE,
+    IDLE,
+    HALTED
+}
+
+===== ./factory/ConnectionFactory.java =====
+package factory;
+
+import entities.BasicConnection;
+import entities.Connection;
+import entities.HealthCheckConnection;
+import entities.MetricsDecorator;
+
+public class ConnectionFactory {
+
+    public Connection createConnection() {
+        Connection conn = new BasicConnection();
+        conn = new HealthCheckConnection(conn, 50);
+        conn = new MetricsDecorator(conn);
+
+        return conn;
+    }
+}
+
+===== ./services/ConnectionPool.java =====
+package services;
+
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import entities.Connection;
+import entities.PoolDecorator;
+import enums.ConnectionPoolStatus;
+import factory.ConnectionFactory;
+
+public class ConnectionPool {
+    private BlockingQueue<Connection> idleQueue;
+    private ConnectionFactory factory;
+    private AtomicInteger maxPoolSize;
+    private AtomicInteger currentSize;
+    private AtomicInteger minIdle;
+    private ConnectionPoolStatus status;
+
+    public ConnectionPool(int maxPoolSize) {
+        this.maxPoolSize = new AtomicInteger(maxPoolSize);
+        this.minIdle = new AtomicInteger(maxPoolSize / 2);
+        this.currentSize = new AtomicInteger(0);
+        this.factory = new ConnectionFactory();
+        this.idleQueue = new LinkedBlockingQueue<>(maxPoolSize);
+
+        for (int i = 0; i < minIdle.get(); i++) {
+            idleQueue.offer(factory.createConnection());
+            currentSize.incrementAndGet();
+        }
+        this.status = ConnectionPoolStatus.ACTIVE;
+    }
+
+    private boolean tryReseveSlot() {
+        while (true) {
+            int curr = currentSize.get();
+            if (curr >= maxPoolSize.get())
+                return false;
+            if (currentSize.compareAndSet(curr, curr + 1))
+                return true;
+        }
+    }
+
+    public Connection acquire() throws TimeoutException {
+        Connection conn = idleQueue.poll();
+        if (conn == null) {
+            if (tryReseveSlot()) {
+                try {
+                    conn = factory.createConnection();
+                } catch (RuntimeException e) {
+                    throw new TimeoutException("Timed out waiting for connection");
+                }
+            } else {
+                throw new TimeoutException("Timed out waiting for connection");
+            }
+        }
+        if (!conn.isValid()) {
+            conn.close();
+            try {
+                conn = factory.createConnection();
+            } catch (RuntimeException e) {
+                currentSize.decrementAndGet();
+                throw e;
+            }
+        }
+
+        return new PoolDecorator(conn, this);
+    }
+
+    public void release(Connection connection) {
+        if (connection == null)
+            return;
+
+        if (!idleQueue.offer(connection)) {
+            connection.close();
+            currentSize.decrementAndGet();
+        }
+    }
+
+    public int getCurrentSize() {
+        return currentSize != null ? currentSize.get() : 0;
+    }
+}

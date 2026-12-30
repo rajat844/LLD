@@ -1,17 +1,17 @@
-package code.entities;
+package entities;
 
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import code.services.ConnectionPool;
+import services.ConnectionPool;
 
 public class PoolDecorator extends ConnectionDecorator {
-    private ConnectionPool pool;
-    private final AtomicBoolean closed = new AtomicBoolean();
+    private final ConnectionPool pool;
+    private final AtomicBoolean closed = new AtomicBoolean(false);
 
     public PoolDecorator(Connection wrappedConnection, ConnectionPool pool) {
         super(wrappedConnection);
-        this.pool = pool;
-        closed.set(false);
+        this.pool = Objects.requireNonNull(pool, "ConnectionPool cannot be null");
     }
 
     @Override
@@ -20,7 +20,6 @@ public class PoolDecorator extends ConnectionDecorator {
             throw new IllegalStateException("Cannot execute on a closed connection handle");
         }
         connection.execute(query);
-
     }
 
     @Override
@@ -28,6 +27,11 @@ public class PoolDecorator extends ConnectionDecorator {
         if (closed.compareAndSet(false, true)) {
             pool.release(this.connection);
         }
+    }
+
+    @Override
+    public boolean isValid() {
+        return !closed.get() && super.isValid();
     }
 
     public ConnectionPool getPool() {
